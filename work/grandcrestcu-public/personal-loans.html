@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal loans | Grandcrest Credit Union</title>
+  <meta name="description" content="A personal installment loan provides a lump sum that you repay in scheduled payments.">
+  <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="./brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css?v=member-guides">
+  <script type="module" src="./loan-application.mjs?v=confirmed-receipts"></script>
+
+  
+  <style>
+    .loan-guide { padding-block: clamp(2.5rem, 6vw, 5rem); background: #faf9f3; color: #172d26; }
+    .loan-guide .guide-heading { max-width: 47rem; margin-bottom: 1.5rem; }
+    .loan-guide h2 { margin: 0 0 .65rem; font: 500 clamp(2.25rem, 5vw, 3.65rem)/1.05 Georgia, serif; letter-spacing: -.04em; }
+    .loan-guide p { color: #50645a; line-height: 1.65; margin: .55rem 0 0; }
+    .loan-guide .guide-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+    .loan-guide .guide-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .loan-guide .guide-card { padding: clamp(1rem, 2.4vw, 1.55rem); border: 1px solid #d7ded3; border-top: 3px solid #759b74; border-radius: .65rem; background: #fff; }
+    .loan-guide h3 { margin: 0; font: 600 1.3rem/1.22 Georgia, serif; }
+    .loan-guide .guide-checklist { padding: clamp(1.15rem, 3vw, 1.8rem); border-radius: .8rem; background: #102d27; color: #fff; }
+    .loan-guide .guide-checklist ul { padding-left: 1.15rem; margin: 1rem 0; color: #dbe8de; }
+    .loan-guide .guide-checklist li + li { margin-top: .6rem; }
+    .loan-guide .guide-checklist a { color: #e3f3be; text-underline-offset: .25em; }
+    .loan-guide .guide-checklist a:focus-visible { outline: 2px solid #e3f3be; outline-offset: 3px; }
+    .loan-guide .guide-source { margin-top: 1rem; font-size: .9rem; }
+    .loan-guide .guide-source a { color: #265d48; text-underline-offset: .25em; }
+    @media (max-width: 55rem) { .loan-guide .guide-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 36rem) { .loan-guide .guide-cards { grid-template-columns: 1fr; } }
+
+    #loan-application .loan-form [hidden] { display: none !important; }
+    #loan-application .loan-form:has(#loan-sign-in:not([hidden])) button[type="submit"] { display: none; }
+    #loan-application .loan-submit-panel {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: .75rem; min-width: 0;
+    }
+    #loan-application .loan-submit-panel:has(#loan-sign-in:not([hidden])) {
+      padding: .9rem; border: 1px solid #d1ded0; border-radius: .65rem; background: #edf3ea;
+    }
+    #loan-application #loan-save-status { margin: 0; max-width: 43ch; color: #284940; font-size: .91rem; }
+    #loan-application #loan-save-status:empty { display: none; }
+    #loan-application #loan-sign-in:not([hidden]) {
+      display: inline-flex; align-items: center; gap: .55rem; min-height: 44px;
+      padding: .6rem .9rem; border-radius: .45rem; background: #123c32;
+      color: #fff; font-weight: 700; text-decoration: none;
+    }
+    #loan-application #loan-sign-in:hover { background: #205645; }
+    #loan-application #loan-reference { overflow-wrap: anywhere; }
+    .loan-footer { color: #f6faf6; background: #102d27; border-top: 3px solid #d9eeab; }
+    .loan-footer-top {
+      display: grid; grid-template-columns: auto minmax(0, 1fr);
+      align-items: center; gap: 1.5rem; padding-block: clamp(1.5rem, 4vw, 2.75rem);
+    }
+    .loan-footer a { color: inherit; text-underline-offset: .24em; }
+    .loan-footer a:focus-visible, #loan-application #loan-sign-in:focus-visible {
+      outline: 2px solid #8aab69; outline-offset: 4px;
+    }
+    .loan-footer-brand { display: inline-flex; align-items: center; gap: .7rem; text-decoration: none; }
+    .loan-footer-brand img { display: block; width: 42px; height: 42px; border-radius: .5rem; }
+    .loan-footer-brand strong { display: block; font: 700 1.55rem/1 Georgia, serif; }
+    .loan-footer-brand small {
+      display: block; margin-top: .3rem; font-size: .65rem; letter-spacing: .17em;
+      text-transform: uppercase; font-weight: 700;
+    }
+    .loan-footer-help {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: .7rem 1.3rem; padding: 1rem 1.15rem; border-radius: .7rem;
+      border: 1px solid #426457; background: #183d33;
+    }
+    .loan-footer-help p { margin: .2rem 0 0; color: #d2dfd7; font-size: .87rem; }
+    .loan-footer-help a {
+      display: inline-flex; align-items: center; gap: .55rem; min-height: 44px;
+      padding: .35rem .7rem; border-radius: .45rem; background: #d9eeab;
+      color: #102d27; font-size: .9rem; font-weight: 700; text-decoration: none;
+    }
+    .loan-footer-help a:hover { background: #e8f6c8; }
+    .loan-footer-links {
+      display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+      gap: 1.25rem; border-block: 1px solid #3f5d54; padding-block: 1.45rem;
+    }
+    .loan-footer-links nav { display: grid; justify-items: start; align-content: start; gap: 0; }
+    .loan-footer-links h2 { margin: 0 0 .35rem; font: 700 .94rem/1.25 system-ui,sans-serif; }
+    .loan-footer-links a {
+      display: inline-flex; min-height: 44px; align-items: center; color: #d2dfd7;
+      font-size: .88rem; text-decoration: none;
+    }
+    .loan-footer-links a:hover, .loan-footer-end a:hover { text-decoration: underline; }
+    .loan-footer-end {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: .5rem 1rem; padding-block: .72rem;
+    }
+    .loan-footer-end a { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; color: #d2dfd7; font-size: .84rem; }
+    @media (max-width: 48rem) {
+      .loan-footer-top { grid-template-columns: 1fr; gap: 1rem; }
+    }
+    @media (max-width: 34rem) {
+      .loan-footer-links { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .loan-footer-links nav:last-child { grid-column: 1 / -1; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 1.25rem; }
+      .loan-footer-links nav:last-child h2 { grid-column: 1 / -1; }
+      #loan-application #loan-sign-in:not([hidden]) { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="mast"><div class="wrap">
+    <a class="wordmark" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span>Grandcrest<small>Credit Union</small></span></a>
+    <nav class="nav" aria-label="Main navigation"><a href="./accounts.html">Accounts</a><a href="./loans.html">Lending</a><a href="./digital-banking.html">Digital banking</a><a href="./member-guide.html">Guides</a><a href="./support.html">Support</a></nav>
+    <div class="header-actions">
+      <a class="button header-sign-in" href="./banking.html">Sign in</a>
+      <a class="button header-join" href="./banking.html?view=signup">Create an account</a>
+    </div>
+  </div></header>
+  <main id="main-content">
+  <section class="subhero"><div class="wrap">
+    <p class="loan-breadcrumb"><a href="./loans.html">Lending</a></p>
+    <h1>Personal loans</h1><p>A personal installment loan provides a lump sum that you repay in scheduled payments.</p>
+    <a class="button" href="#loan-application">Open loan application</a>
+  </div></section>
+  <section class="loan-guide" aria-labelledby="loan-guide-heading">
+    <div class="wrap">
+      <header class="guide-heading">
+        <h2 id="loan-guide-heading">How it works</h2>
+        <p>A personal installment loan provides a lump sum that you repay over a set term. Compare what you receive, what you pay each month, and what you repay in total.</p>
+      </header>
+      <div class="guide-grid">
+        <div class="guide-cards">
+          <article class="guide-card"><h3>Start with the amount you need</h3><p>Separate the expense you want to cover from the amount a lender offers. Ask how much cash you will receive after any fees deducted from the proceeds.</p></article>
+          <article class="guide-card"><h3>Compare APR and fees</h3><p>Look at the annual percentage rate alongside the interest rate. Review the disclosure for origination fees, late charges, and any optional products included in the quote.</p></article>
+          <article class="guide-card"><h3>Review the repayment schedule</h3><p>Check the payment amount, due dates, and number of payments. A longer term may reduce the monthly payment while increasing total interest.</p></article>
+          <article class="guide-card"><h3>Check the terms before signing</h3><p>Ask whether collateral is required, what happens if you miss a payment, and whether any fees apply if you repay early.</p></article>
+        </div>
+        <aside class="guide-checklist" aria-labelledby="loan-checklist-heading">
+          <h3 id="loan-checklist-heading">What to compare</h3>
+          <ul>
+            <li>Net proceeds after any upfront deductions</li>
+            <li>APR, required fees, and optional products</li>
+            <li>Monthly payment and total repayment</li>
+          </ul>
+          <a href="#loan-application">Open the loan application</a>
+        </aside>
+      </div>
+      <p class="guide-source"><a href="https://www.consumerfinance.gov/ask-cfpb/do-personal-installment-loans-have-fees-en-2120/">CFPB guide to personal installment loan fees</a></p>
+    </div>
+  </section>
+  <section class="section soft" id="loan-application"><div class="wrap split loan-practice">
+    <div><h2>Loan application</h2><p>Sign in to submit your application for review. A submission receipt confirms we received your application. Approval and funding are subject to review.</p></div>
+    <form class="loan-form" data-loan-application data-loan-type="personal" method="post" aria-label="Personal loan application">
+      <label for="loan-applicant">Applicant name</label>
+      <input id="loan-applicant" type="text" name="applicant_name" maxlength="120" autocomplete="name" aria-describedby="loan-applicant-hint" required>
+      <label for="loan-email">Applicant email</label>
+      <input id="loan-email" type="email" name="applicant_email" maxlength="254" autocomplete="email" aria-describedby="loan-applicant-hint" required>
+      <p id="loan-applicant-hint">Enter your name and an email address you can access.</p>
+      <label for="loan-phone">Phone number (optional)</label>
+      <input id="loan-phone" name="phone" type="tel" autocomplete="tel" maxlength="35">
+      <label for="loan-address">Mailing address (optional)</label>
+      <textarea id="loan-address" name="mailing_address" rows="3" autocomplete="street-address" maxlength="400" aria-describedby="loan-contact-hint"></textarea>
+      <p id="loan-contact-hint">We use these details to contact you about your application. Keep identity documents and Social Security numbers out of this form.</p>
+      <label for="loan-purpose">Purpose</label>
+      <select id="loan-purpose" required><option value="">Choose a purpose</option><option>Household expense</option><option>Home improvement</option><option>Debt consolidation</option></select>
+      <label for="loan-amount">Loan amount in USD</label>
+      <input id="loan-amount" type="number" min="1" max="100000000" step="0.01" inputmode="decimal" required>
+      <label for="loan-term">Repayment term</label>
+      <select id="loan-term" required><option value="">Choose a term</option><option value="12">12 months</option><option value="24">24 months</option><option value="36">36 months</option><option value="48">48 months</option><option value="60">60 months</option></select>
+      <button class="button" type="submit" disabled>Submit application</button>
+      <div class="loan-submit-panel">
+        <p id="loan-save-status" role="status"></p>
+        <a id="loan-sign-in" href="./banking.html" hidden>Sign in to apply <span aria-hidden="true">→</span></a>
+      </div>
+      <section class="loan-result" id="loan-result" aria-live="polite" tabindex="-1" hidden>
+        <h3>Application receipt</h3>
+        <p id="loan-receipt-status"></p>
+        <dl><dt>Reference</dt><dd id="loan-reference"></dd><dt>Received</dt><dd id="loan-received"></dd></dl>
+      </section>
+    </form>
+  </div></section></main>
+  <footer class="loan-footer">
+    <div class="wrap">
+      <div class="loan-footer-top">
+        <a class="loan-footer-brand" href="./index.html">
+          <img src="./brand.svg" width="42" height="42" alt="">
+          <span><strong>Grandcrest</strong><small>Credit Union</small></span>
+        </a>
+        <div class="loan-footer-help">
+          <div><strong>Need help with your application?</strong><p>Find help with signing in or submitting your details.</p></div>
+          <a href="./support.html">Visit the help center <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="loan-footer-links">
+        <nav aria-label="Banking">
+          <h2>Banking</h2>
+          <a href="./checking.html">Checking</a><a href="./savings.html">Savings</a>
+          <a href="./loans.html">Lending</a><a href="./digital-banking.html">Digital banking</a>
+        </nav>
+        <nav aria-label="Member guides">
+          <h2>Member guides</h2>
+          <a href="./membership.html">Membership</a><a href="./member-guide.html">Dashboard guide</a>
+          <a href="./transfers.html">Transfers</a><a href="./financial-education.html">Financial education</a>
+        </nav>
+        <nav aria-label="Support and policies">
+          <h2>Support and policies</h2>
+          <a href="./security.html">Security</a><a href="./accessibility.html">Accessibility</a>
+          <a href="./privacy.html">Privacy</a><a href="./terms.html">Terms of use</a>
+        </nav>
+      </div>
+      <div class="loan-footer-end">
+        <a href="./about.html">About Grandcrest</a>
+        <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

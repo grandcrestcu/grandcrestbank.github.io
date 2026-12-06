@@ -1,0 +1,1815 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Online Banking | Grandcrest Credit Union</title>
+  <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="./brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css?v=dashboard-activity">
+  <script type="module" src="./app.mjs?v=saved-payout-destinations"></script>
+  <style>
+    #crypto-preview {
+      display: none !important;
+    }
+    /* Customer access */
+    #login[hidden], #login [hidden], #setup[hidden] { display: none !important; }
+    body:has(#login:not([hidden])),
+    body:has(#setup:not([hidden])) {
+      background: #faf9f3;
+      color: #172d26;
+    }
+    body:has(#login:not([hidden])) .portal-header,
+    body:has(#setup:not([hidden])) .portal-header {
+      background: #fff;
+      border-bottom-color: #d7ded3;
+    }
+    body:has(#login:not([hidden])) .portal-footer,
+    body:has(#setup:not([hidden])) .portal-footer {
+      background: #102d27;
+      border-top-color: #d9eeab;
+    }
+    #login.intro {
+      --access-forest: #123c32;
+      --access-muted: #50645a;
+      --access-line: #d7ded3;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+      align-items: stretch;
+      gap: 0;
+      max-width: 74rem;
+      margin: clamp(1.5rem, 4vw, 3.5rem) auto clamp(2.5rem, 6vw, 5rem);
+      border: 1px solid var(--access-line);
+      border-radius: 1.25rem;
+      background: #fff;
+      box-shadow: 0 1rem 3rem #173d2712;
+      overflow: hidden;
+    }
+    #login .welcome {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #102d27;
+      color: #fff;
+    }
+    #login .welcome-copy {
+      padding: clamp(1.7rem, 4.6vw, 4rem);
+      background: none;
+    }
+    #login .welcome h1 {
+      max-width: 10ch;
+      margin: 0;
+      font: 500 clamp(2.9rem, 6vw, 5.3rem)/.97 Georgia, serif;
+      letter-spacing: -.045em;
+    }
+    #login .welcome-copy > p {
+      max-width: 34ch;
+      color: #dbe8de;
+      font-size: 1.07rem;
+      margin: 1.1rem 0 0;
+    }
+    #login .registration-steps {
+      border-top-color: #729589;
+      color: #e4eee7;
+    }
+    #login .registration-steps li + li { margin-top: .35rem; }
+    #login .welcome-photo {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1.55;
+      min-height: 0;
+      margin-top: auto;
+      object-fit: cover;
+      object-position: center 42%;
+    }
+    #login .sign-in-card {
+      align-self: center;
+      min-width: 0;
+      padding: clamp(1.35rem, 4vw, 3.4rem);
+    }
+    #login .auth-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .3rem;
+      margin: 0 0 1.8rem;
+      padding: .3rem;
+      border: 1px solid var(--access-line);
+      border-radius: .65rem;
+      background: #e9efe5;
+    }
+    #login .auth-switch button {
+      min-height: 44px;
+      border-radius: .45rem;
+      color: #284d42;
+      background: transparent;
+    }
+    #login .auth-switch button[aria-pressed="true"] {
+      color: var(--access-forest);
+      background: #fff;
+      box-shadow: 0 1px 4px #102d2726;
+    }
+    #login .sign-in-card form {
+      display: grid;
+      gap: .95rem;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    #login .form-heading h2,
+    #setup h1 {
+      margin: 0;
+      color: #172d26;
+      font: 500 clamp(2.1rem, 4.5vw, 3.15rem)/1.05 Georgia, serif;
+      letter-spacing: -.035em;
+    }
+    #login .form-heading p,
+    #setup > p {
+      margin: .55rem 0 0;
+      color: #50645a;
+    }
+    #login .sign-in-card label { color: #172d26; }
+    #login .sign-in-card input,
+    #login .sign-in-card select,
+    #setup input {
+      min-height: 50px;
+      border-color: #a8b9ad;
+      border-radius: .55rem;
+      background: #fafcf9;
+      font-size: 1rem;
+    }
+    #login .sign-in-card input:focus,
+    #login .sign-in-card select:focus,
+    #setup input:focus { background: #fff; }
+    #login .sign-in-card :is(a, button, input, select):focus-visible,
+    #setup :is(a, button, input):focus-visible {
+      outline: 2px solid #527e39;
+      outline-offset: 3px;
+    }
+    #login .auth-submit,
+    #setup button {
+      width: 100%;
+      min-height: 50px;
+      border-radius: .5rem;
+      background: #123c32;
+      color: #fff;
+      font-weight: 750;
+    }
+    #login .auth-submit:hover,
+    #setup button:hover { background: #1b5344; }
+    #login .portal-help {
+      margin-top: 1.45rem;
+      border-top: 1px solid var(--access-line);
+      text-align: center;
+    }
+    #login .portal-help a { color: var(--access-forest); }
+    #setup:not([hidden]) {
+      width: min(100%, 32rem);
+      margin: clamp(2rem, 7vw, 5rem) auto;
+      padding: clamp(1.3rem, 5vw, 2.8rem);
+      border: 1px solid #d7ded3;
+      border-radius: 1.25rem;
+      background: #fff;
+      box-shadow: 0 1rem 3rem #173d2712;
+    }
+    @media (max-width: 48rem) {
+      #login.intro { grid-template-columns: 1fr; }
+      #login .welcome h1 { max-width: none; }
+      #login .welcome-photo { display: none; }
+      #login .sign-in-card { padding: clamp(1.1rem, 5vw, 2.1rem); }
+    }
+    /* Signed-in workspace */
+    body:has(#dashboard-nav:not([hidden])) {
+      background: #f7f7ef;
+      color: #172d26;
+    }
+    body:has(#dashboard-nav:not([hidden])) .portal-header {
+      background: #fff;
+      border-bottom-color: #dbe3d8;
+    }
+    body:has(#dashboard-nav:not([hidden])) .portal-footer {
+      border-top: 3px solid #d9eeab;
+      background: #102d27;
+    }
+    #dashboard-nav[hidden], #dashboard-nav a[hidden],
+    #dashboard[hidden], #dashboard [hidden] { display: none !important; }
+    #dashboard-nav:not([hidden]) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .2rem;
+      margin-bottom: clamp(1rem, 3vw, 1.75rem);
+      padding: .4rem;
+      border: 1px solid #dbe3d8;
+      border-radius: .9rem;
+      background: #fff;
+      box-shadow: none;
+    }
+    #dashboard-nav a {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      padding: .45rem clamp(.6rem, 1.2vw, 1rem);
+      border-radius: .55rem;
+      font-size: .85rem;
+      line-height: 1.2;
+      text-align: center;
+    }
+    #dashboard-nav a[aria-current="page"] {
+      background: #123c32;
+      color: #fff;
+    }
+    #dashboard .overview-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 1.3rem;
+      margin: 0 0 1rem;
+      padding: clamp(1.25rem, 4vw, 2.9rem);
+      border: 0;
+      border-radius: 1.15rem;
+      background: radial-gradient(ellipse at 100% 0%, #2a5546 0%, transparent 60%), #102d27;
+      color: #fff;
+    }
+    #dashboard .overview-header h1 {
+      margin: .25rem 0 0;
+      font: 500 clamp(2.05rem, 5vw, 4rem)/1.06 Georgia, serif;
+      letter-spacing: -.045em;
+    }
+    #dashboard .overview-header .account-owner {
+      margin: .25rem 0 0;
+      color: #dbe8df;
+      overflow-wrap: anywhere;
+    }
+    #dashboard #profile-greeting { font-size: .87rem; font-weight: 650; }
+    #dashboard .overview-totals {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: .7rem;
+      margin: 0;
+      padding: .85rem 0;
+      border: 0;
+      border-top: 1px solid #729589;
+      border-bottom: 1px solid #729589;
+      border-radius: 0;
+      background: transparent;
+    }
+    #dashboard .overview-totals > div + div {
+      padding-left: .7rem;
+      border-left: 1px solid #729589;
+    }
+    #dashboard .overview-totals dt { color: #dbe8df; font-size: .8rem; }
+    #dashboard .overview-totals dd {
+      margin: .25rem 0 0;
+      color: #fff;
+      font: 600 clamp(1.15rem, 3vw, 2.2rem)/1.1 system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    #dashboard #pending-requests { color: #e0efb9; }
+    #dashboard .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .75rem;
+    }
+    #dashboard .balance {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+      padding: clamp(.85rem, 3vw, 1.65rem);
+      border: 1px solid #dbe3d8;
+      border-top: 3px solid #527e63;
+      border-radius: .9rem;
+      background: #fff;
+      color: #172d26;
+      box-shadow: none;
+    }
+    #dashboard .balance.savings {
+      border-top-color: #9aac6b;
+      background: #edf2e7;
+    }
+    #dashboard .balance h2 { font-size: .88rem; overflow-wrap: anywhere; }
+    #dashboard .balance > strong {
+      margin-bottom: .4rem;
+      font: 600 clamp(1.18rem, 4.5vw, 2.35rem)/1.15 system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    #dashboard .balance-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin: auto 0 0;
+      padding: 0;
+      border: 0;
+      color: #265d48;
+      font-size: .8rem;
+    }
+    #dashboard .overview-actions { gap: .65rem; margin: 1rem 0; }
+    #dashboard .overview-actions a {
+      min-height: 4.15rem;
+      border: 1px solid #dbe3d8;
+      border-radius: .8rem;
+      background: #fff;
+      color: #123c32;
+      font-size: .94rem;
+    }
+    #dashboard .overview-actions a:hover { background: #edf2e7; }
+    #dashboard .overview-actions small { color: #50645a; font-size: .8rem; }
+    #dashboard .action-arrow { background: #e9efe5; }
+    #dashboard .overview-activity {
+      padding: clamp(1rem, 3vw, 1.75rem);
+      border-color: #dbe3d8;
+      border-radius: .95rem;
+      box-shadow: none;
+    }
+    #dashboard .overview-activity-heading { align-items: center; }
+    #dashboard .overview-activity-heading h2 {
+      font: 500 clamp(1.45rem, 4vw, 2rem)/1.15 Georgia, serif;
+      letter-spacing: -.025em;
+    }
+    #dashboard .overview-activity-heading a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: .82rem;
+      font-weight: 650;
+      text-underline-offset: .25em;
+    }
+    #dashboard .overview-activity li { border-color: #e0e6db; }
+    #dashboard .overview-activity :is(small, time) { color: #50645a; }
+    #dashboard .recent-amount { color: #172d26; font-weight: 700; }
+    body:has(#dashboard-nav:not([hidden])) .portal-footer .footer-main p { color: #d2e1d7; }
+    body:has(#dashboard-nav:not([hidden])) .portal-footer .footer-help { color: #e0efb9; }
+
+    @media (max-width: 48rem) {
+      #dashboard-nav:not([hidden]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #dashboard .overview-header { grid-template-columns: 1fr; gap: .9rem; }
+      #dashboard .overview-totals { padding-bottom: 0; border-bottom: 0; }
+    }
+    @media (max-width: 36rem) {
+      #dashboard .overview-actions { grid-template-columns: 1fr; }
+      #dashboard .overview-activity li {
+        grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+        gap: .15rem .75rem;
+        padding: .75rem 0;
+      }
+      #dashboard .overview-activity time { grid-area: 2 / 1; }
+      #dashboard .recent-amount { grid-area: 1 / 2; align-self: start; }
+    }
+
+    #sign-up .registration-stage { display: grid; gap: .9rem; min-width: 0; }
+    #sign-up .registration-stage h3 { font-size: 1.1rem; margin: 0; }
+    #sign-up .registration-note { color: #50645a; font-size: .88rem; margin: 0; }
+    #sign-up .registration-progress {
+      padding: .45rem .7rem; margin: 0; border-radius: .4rem;
+      background: #e9efe5; color: #123c32; font-size: .85rem; font-weight: 700;
+    }
+    #sign-up .registration-review {
+      margin: 0; padding: .75rem 1rem; border: 1px solid #d7ded3;
+      border-radius: .55rem; background: #fafbf7;
+    }
+    #sign-up .registration-review div { padding-block: .35rem; }
+    #sign-up .registration-review dt { color: #50645a; font-size: .8rem; }
+    #sign-up .registration-review dd { margin: .1rem 0 0; overflow-wrap: anywhere; }
+
+    /* Account activity */
+    [data-bank-panel="activity"][hidden] { display: none !important; }
+    [data-bank-panel="activity"] {
+      --activity-ink: #172d26;
+      --activity-muted: #50645a;
+      --activity-line: #dbe3d8;
+      --activity-sage: #eef3e9;
+      margin-bottom: clamp(2rem, 5vw, 4rem);
+    }
+    [data-bank-panel="activity"] .activity-hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: .9rem 1.5rem;
+      margin-bottom: 1rem;
+      padding: clamp(1.2rem, 4vw, 2.45rem);
+      border: 1px solid #264c40;
+      border-radius: 1rem;
+      background: radial-gradient(ellipse at 100% 0%, #315748 0%, transparent 68%), #102d27;
+      color: #fff;
+    }
+    [data-bank-panel="activity"] .activity-hero h1 {
+      margin: 0;
+      font: 500 clamp(2.1rem, 5.5vw, 3.8rem)/1.03 Georgia, serif;
+      letter-spacing: -.04em;
+      color: #fff;
+    }
+    [data-bank-panel="activity"] .activity-hero p {
+      max-width: 40ch;
+      margin: .55rem 0 0;
+      color: #dbe8df;
+      font-size: .95rem;
+      line-height: 1.5;
+    }
+    [data-bank-panel="activity"] .activity-overview-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      min-height: 44px;
+      padding: .45rem .75rem;
+      border: 1px solid #809f91;
+      border-radius: .45rem;
+      color: #f4faf4;
+      font-weight: 650;
+      font-size: .85rem;
+      text-decoration: none;
+    }
+    [data-bank-panel="activity"] .activity-overview-link:hover { background: #315748; }
+    [data-bank-panel="activity"] .activity-columns {
+      display: grid;
+      grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr);
+      align-items: start;
+      gap: .9rem;
+    }
+    [data-bank-panel="activity"] .activity {
+      min-width: 0;
+      padding: 0;
+      border: 1px solid var(--activity-line);
+      border-radius: .95rem;
+      background: #fff;
+    }
+    [data-bank-panel="activity"] .activity-panel-heading {
+      padding: .95rem clamp(.9rem, 2.5vw, 1.35rem);
+      border-bottom: 1px solid var(--activity-line);
+      border-radius: .95rem .95rem 0 0;
+      background: var(--activity-sage);
+    }
+    [data-bank-panel="activity"] .activity-panel-heading h2 {
+      margin: 0;
+      color: var(--activity-ink);
+      font: 600 clamp(1.2rem, 2.8vw, 1.6rem)/1.18 Georgia, serif;
+      letter-spacing: -.02em;
+    }
+    [data-bank-panel="activity"] .activity > ul { margin: 0; padding: 0; list-style: none; }
+    [data-bank-panel="activity"] .activity > ul > li {
+      margin: 0;
+      padding: .9rem clamp(.9rem, 2.5vw, 1.35rem);
+      border: 0;
+      color: var(--activity-muted);
+    }
+    [data-bank-panel="activity"] .activity > ul > li + li { border-top: 1px solid var(--activity-line); }
+    [data-bank-panel="activity"] .activity-entry {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+      align-items: start;
+      gap: .25rem .7rem;
+    }
+    [data-bank-panel="activity"] .activity-entry > strong {
+      color: var(--activity-ink);
+      font-size: clamp(.9rem, 2vw, 1rem);
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    [data-bank-panel="activity"] .activity-amount { text-align: right; font-variant-numeric: tabular-nums; }
+    [data-bank-panel="activity"] .activity-entry time { color: var(--activity-muted); font-size: .82rem; }
+    [data-bank-panel="activity"] .activity-status {
+      justify-self: end;
+      padding: .15rem .52rem;
+      border-radius: 999px;
+      background: #e9efeb;
+      color: #29463a;
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+    [data-bank-panel="activity"] .activity-status[data-status="pending"] { background: #f8edcc; color: #654700; }
+    [data-bank-panel="activity"] .activity-status[data-status="approved"] { background: #e2f1e4; color: #1a542d; }
+    [data-bank-panel="activity"] .activity-status[data-status="rejected"] { background: #f9e5e5; color: #782d33; }
+    [data-bank-panel="activity"] .activity details { margin-top: .35rem; }
+    [data-bank-panel="activity"] .activity details summary {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      min-height: 44px;
+      color: #235540;
+      font-size: .85rem;
+      font-weight: 650;
+      cursor: pointer;
+      list-style: none;
+    }
+    [data-bank-panel="activity"] .activity details summary::-webkit-details-marker { display: none; }
+    [data-bank-panel="activity"] .activity details summary::before {
+      content: "";
+      width: .42rem;
+      height: .42rem;
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(-45deg);
+    }
+    [data-bank-panel="activity"] .activity details[open] summary::before { transform: rotate(45deg); }
+    [data-bank-panel="activity"] .activity details p {
+      margin: 0;
+      padding: .75rem .85rem;
+      border-inline-start: 3px solid #97ae8f;
+      border-radius: .3rem .55rem .55rem .3rem;
+      background: var(--activity-sage);
+      color: #314c40;
+      line-height: 1.55;
+      font-size: .87rem;
+      overflow-wrap: anywhere;
+    }
+    [data-bank-panel="activity"] :is(a, summary):focus-visible {
+      outline: 2px solid #6b934c;
+      outline-offset: 3px;
+    }
+    @media (max-width: 49rem) {
+      [data-bank-panel="activity"] .activity-columns { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    #edit-profile .profile-verification {
+      padding: .9rem 1rem;
+      border: 1px solid #d7ded3;
+      border-radius: .65rem;
+      background: #edf3ea;
+    }
+    #edit-profile .profile-verification h2 { margin: 0; font-size: 1rem; }
+    #edit-profile .profile-verification small { color: #50645a; font-weight: 500; }
+    #edit-profile .profile-verification p { color: #50645a; margin: .35rem 0 0; }
+    #edit-profile .profile-verification a { display: inline-flex; align-items: center; min-height: 44px; color: #123c32; font-weight: 700; }
+
+    /* Portal footer */
+    .portal-footer.portal-footer-v2 {
+      color: #f6faf6;
+      background: #102d27;
+      border-top: 3px solid #d9eeab;
+    }
+    .portal-footer-v2 .portal-footer-feature {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(1rem, 4vw, 3rem);
+      padding-block: clamp(1.45rem, 4vw, 2.6rem);
+    }
+    .portal-footer-v2 .portal-footer-brand {
+      display: inline-flex;
+      align-items: center;
+      justify-self: start;
+      gap: .72rem;
+      text-decoration: none;
+    }
+    .portal-footer-v2 .portal-footer-brand img { display: block; border-radius: .65rem; }
+    .portal-footer-v2 .portal-footer-brand strong { display: block; font: 700 1.65rem/1 Georgia, serif; }
+    .portal-footer-v2 .portal-footer-brand small {
+      display: block;
+      margin-top: .28rem;
+      font-size: .65rem;
+      font-weight: 750;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    .portal-footer-v2 .portal-footer-support {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .7rem 1.1rem;
+      padding: .9rem 1rem;
+      border: 1px solid #45685b;
+      border-radius: .7rem;
+      background: #183d33;
+    }
+    .portal-footer-v2 .portal-footer-support h2 { margin: 0; font: 650 1rem/1.25 system-ui, sans-serif; }
+    .portal-footer-v2 .portal-footer-support p { margin: .25rem 0 0; color: #d2dfd7; font-size: .87rem; }
+    .portal-footer-v2 .portal-footer-button {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      min-height: 44px;
+      padding: .45rem .8rem;
+      border-radius: .5rem;
+      background: #d9eeab;
+      color: #102d27;
+      font-size: .87rem;
+      font-weight: 750;
+      text-decoration: none;
+    }
+    .portal-footer-v2 .portal-footer-button:hover { background: #e7f5c6; }
+    .portal-footer-v2 .portal-footer-links {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1rem 2rem;
+      padding-block: 1.2rem;
+      border-block: 1px solid #3b5c51;
+    }
+    .portal-footer-v2 .portal-footer-links nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+      justify-items: start;
+      column-gap: .7rem;
+    }
+    .portal-footer-v2 .portal-footer-links h2 {
+      grid-column: 1 / -1;
+      margin: 0 0 .35rem;
+      font: 700 .92rem/1.25 system-ui, sans-serif;
+    }
+    .portal-footer-v2 :is(.portal-footer-links, .portal-footer-end) a {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      min-height: 44px;
+      color: #d2dfd7;
+      font-size: .86rem;
+      line-height: 1.25;
+      text-decoration: none;
+      text-underline-offset: .24em;
+    }
+    .portal-footer-v2 :is(.portal-footer-links, .portal-footer-end) a:hover { text-decoration: underline; }
+    .portal-footer-v2 a:focus-visible { outline: 2px solid #d9eeab; outline-offset: 4px; }
+    .portal-footer-v2 .portal-footer-end {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .25rem 1rem;
+      padding-block: .65rem;
+    }
+    @media (max-width: 47rem) {
+      .portal-footer-v2 .portal-footer-feature { grid-template-columns: minmax(0, 1fr); }
+      .portal-footer-v2 .portal-footer-links nav { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="portal-header"><div class="shell masthead">
+    <a class="brand bank-home" href="./index.html"><img src="./brand.svg" width="44" height="44" alt=""><span><strong>Grandcrest</strong><small>Credit Union</small></span></a>
+    <nav class="portal-links" aria-label="Main navigation">
+      <a class="portal-home" href="./index.html">Home</a>
+      <a class="portal-current" href="./banking.html" aria-current="page">Online banking</a>
+      <a href="./support.html">Help center</a>
+      <button id="logout" hidden>Sign out</button>
+    </nav>
+  </div></header>
+  <main class="shell" id="main-content">
+    <noscript><p>Enable JavaScript to use online banking. <a href="./support.html">Visit the help center</a>.</p></noscript>
+    <p id="message" class="status" role="status" aria-live="polite"></p>
+    <section id="login" class="intro" aria-labelledby="banking-heading" hidden>
+      <div class="welcome">
+        <div class="welcome-copy">
+          <h1 id="banking-heading">Online banking</h1>
+          <p>View your balances, track account activity, and contact Grandcrest support in one place.</p>
+          <div class="registration-steps" id="registration-steps" hidden>
+            <h2>After registration</h2>
+            <ol><li>Confirm your email if prompted.</li><li>Sign in to Grandcrest Online Banking.</li></ol>
+          </div>
+        </div>
+        <img class="welcome-photo" src="./branch-conversation.jpg" width="1536" height="1024" alt="">
+      </div>
+      <div class="sign-in-card">
+        <div class="auth-switch" role="group" aria-label="Account access">
+          <button type="button" id="show-sign-in" aria-controls="sign-in" aria-pressed="true">Sign in</button>
+          <button type="button" id="show-sign-up" aria-controls="sign-up" aria-pressed="false">Create an account</button>
+        </div>
+        <form id="sign-in" method="post">
+          <div class="form-heading"><h2>Welcome back</h2><p>Sign in with the email address you use for Grandcrest.</p></div>
+          <label>Email address<input type="email" name="email" autocomplete="username" required></label>
+          <div class="password-field">
+            <label for="sign-in-password">Password</label>
+            <div class="password-input"><input id="sign-in-password" type="password" name="password" autocomplete="current-password" required><button class="password-toggle" type="button" aria-controls="sign-in-password">Show password</button></div>
+          </div>
+          <button type="submit" class="auth-submit">Sign in</button>
+        </form>
+        <form id="sign-up" method="post" hidden>
+          <div class="form-heading"><h2>Create an online banking profile</h2><p>Choose a profile type, set up your sign-in, and review your details.</p></div>
+          <p id="registration-progress" class="registration-progress" role="status" hidden></p>
+          <div class="registration-stage" data-registration-stage>
+            <h3 tabindex="-1">Profile details</h3>
+          <fieldset class="registration-name" aria-describedby="registration-name-hint">
+            <legend>Full legal name</legend>
+            <small id="registration-name-hint">Enter your first and last name as they appear on your records. Use up to 60 characters in total.</small>
+            <div class="registration-name-grid">
+              <label>First name<input name="first_name" maxlength="60" required></label>
+              <label>Middle name (optional)<input name="middle_name" maxlength="60"></label>
+              <label>Last name<input name="last_name" maxlength="60" required></label>
+              <label>Suffix (optional)<input name="suffix" maxlength="12" placeholder="Jr., Sr., III"></label>
+            </div>
+          </fieldset>
+          <label>Date of birth<input name="birth_date" type="date" autocomplete="section-registration bday" required></label>
+          <label>Phone number<input name="phone" type="tel" autocomplete="section-registration tel" maxlength="35" required></label>
+          <p class="registration-note">Your browser can fill these address fields from a saved address. You can also enter the details manually.</p>
+          <label>Street address<input name="address_line_1" autocomplete="section-registration address-line1" maxlength="120" required></label>
+          <label>Apartment or unit (optional)<input name="address_line_2" autocomplete="section-registration address-line2" maxlength="80"></label>
+          <label>City or town<input name="city" autocomplete="section-registration address-level2" maxlength="80" required></label>
+          <label>State, province, or region (if applicable)<input name="region" autocomplete="section-registration address-level1" maxlength="80"></label>
+          <label>ZIP or postal code (if applicable)<input name="postal_code" autocomplete="section-registration postal-code" maxlength="20"></label>
+          <label>Country or territory<select name="country" autocomplete="section-registration country" required>
+              <option value="">Choose a country or territory</option>
+              <option value="AF">Afghanistan</option>
+              <option value="AX">Åland Islands</option>
+              <option value="AL">Albania</option>
+              <option value="DZ">Algeria</option>
+              <option value="AS">American Samoa</option>
+              <option value="AD">Andorra</option>
+              <option value="AO">Angola</option>
+              <option value="AI">Anguilla</option>
+              <option value="AQ">Antarctica</option>
+              <option value="AG">Antigua &amp; Barbuda</option>
+              <option value="AR">Argentina</option>
+              <option value="AM">Armenia</option>
+              <option value="AW">Aruba</option>
+              <option value="AU">Australia</option>
+              <option value="AT">Austria</option>
+              <option value="AZ">Azerbaijan</option>
+              <option value="BS">Bahamas</option>
+              <option value="BH">Bahrain</option>
+              <option value="BD">Bangladesh</option>
+              <option value="BB">Barbados</option>
+              <option value="BY">Belarus</option>
+              <option value="BE">Belgium</option>
+              <option value="BZ">Belize</option>
+              <option value="BJ">Benin</option>
+              <option value="BM">Bermuda</option>
+              <option value="BT">Bhutan</option>
+              <option value="BO">Bolivia</option>
+              <option value="BA">Bosnia &amp; Herzegovina</option>
+              <option value="BW">Botswana</option>
+              <option value="BV">Bouvet Island</option>
+              <option value="BR">Brazil</option>
+              <option value="IO">British Indian Ocean Territory</option>
+              <option value="VG">British Virgin Islands</option>
+              <option value="BN">Brunei</option>
+              <option value="BG">Bulgaria</option>
+              <option value="BF">Burkina Faso</option>
+              <option value="BI">Burundi</option>
+              <option value="KH">Cambodia</option>
+              <option value="CM">Cameroon</option>
+              <option value="CA">Canada</option>
+              <option value="CV">Cape Verde</option>
+              <option value="BQ">Caribbean Netherlands</option>
+              <option value="KY">Cayman Islands</option>
+              <option value="CF">Central African Republic</option>
+              <option value="TD">Chad</option>
+              <option value="CL">Chile</option>
+              <option value="CN">China</option>
+              <option value="CX">Christmas Island</option>
+              <option value="CC">Cocos (Keeling) Islands</option>
+              <option value="CO">Colombia</option>
+              <option value="KM">Comoros</option>
+              <option value="CG">Congo - Brazzaville</option>
+              <option value="CD">Congo - Kinshasa</option>
+              <option value="CK">Cook Islands</option>
+              <option value="CR">Costa Rica</option>
+              <option value="CI">Côte d’Ivoire</option>
+              <option value="HR">Croatia</option>
+              <option value="CU">Cuba</option>
+              <option value="CW">Curaçao</option>
+              <option value="CY">Cyprus</option>
+              <option value="CZ">Czechia</option>
+              <option value="DK">Denmark</option>
+              <option value="DJ">Djibouti</option>
+              <option value="DM">Dominica</option>
+              <option value="DO">Dominican Republic</option>
+              <option value="EC">Ecuador</option>
+              <option value="EG">Egypt</option>
+              <option value="SV">El Salvador</option>
+              <option value="GQ">Equatorial Guinea</option>
+              <option value="ER">Eritrea</option>
+              <option value="EE">Estonia</option>
+              <option value="SZ">Eswatini</option>
+              <option value="ET">Ethiopia</option>
+              <option value="FK">Falkland Islands</option>
+              <option value="FO">Faroe Islands</option>
+              <option value="FJ">Fiji</option>
+              <option value="FI">Finland</option>
+              <option value="FR">France</option>
+              <option value="GF">French Guiana</option>
+              <option value="PF">French Polynesia</option>
+              <option value="TF">French Southern Territories</option>
+              <option value="GA">Gabon</option>
+              <option value="GM">Gambia</option>
+              <option value="GE">Georgia</option>
+              <option value="DE">Germany</option>
+              <option value="GH">Ghana</option>
+              <option value="GI">Gibraltar</option>
+              <option value="GR">Greece</option>
+              <option value="GL">Greenland</option>
+              <option value="GD">Grenada</option>
+              <option value="GP">Guadeloupe</option>
+              <option value="GU">Guam</option>
+              <option value="GT">Guatemala</option>
+              <option value="GG">Guernsey</option>
+              <option value="GN">Guinea</option>
+              <option value="GW">Guinea-Bissau</option>
+              <option value="GY">Guyana</option>
+              <option value="HT">Haiti</option>
+              <option value="HM">Heard &amp; McDonald Islands</option>
+              <option value="HN">Honduras</option>
+              <option value="HK">Hong Kong SAR China</option>
+              <option value="HU">Hungary</option>
+              <option value="IS">Iceland</option>
+              <option value="IN">India</option>
+              <option value="ID">Indonesia</option>
+              <option value="IR">Iran</option>
+              <option value="IQ">Iraq</option>
+              <option value="IE">Ireland</option>
+              <option value="IM">Isle of Man</option>
+              <option value="IL">Israel</option>
+              <option value="IT">Italy</option>
+              <option value="JM">Jamaica</option>
+              <option value="JP">Japan</option>
+              <option value="JE">Jersey</option>
+              <option value="JO">Jordan</option>
+              <option value="KZ">Kazakhstan</option>
+              <option value="KE">Kenya</option>
+              <option value="KI">Kiribati</option>
+              <option value="KW">Kuwait</option>
+              <option value="KG">Kyrgyzstan</option>
+              <option value="LA">Laos</option>
+              <option value="LV">Latvia</option>
+              <option value="LB">Lebanon</option>
+              <option value="LS">Lesotho</option>
+              <option value="LR">Liberia</option>
+              <option value="LY">Libya</option>
+              <option value="LI">Liechtenstein</option>
+              <option value="LT">Lithuania</option>
+              <option value="LU">Luxembourg</option>
+              <option value="MO">Macao SAR China</option>
+              <option value="MG">Madagascar</option>
+              <option value="MW">Malawi</option>
+              <option value="MY">Malaysia</option>
+              <option value="MV">Maldives</option>
+              <option value="ML">Mali</option>
+              <option value="MT">Malta</option>
+              <option value="MH">Marshall Islands</option>
+              <option value="MQ">Martinique</option>
+              <option value="MR">Mauritania</option>
+              <option value="MU">Mauritius</option>
+              <option value="YT">Mayotte</option>
+              <option value="MX">Mexico</option>
+              <option value="FM">Micronesia</option>
+              <option value="MD">Moldova</option>
+              <option value="MC">Monaco</option>
+              <option value="MN">Mongolia</option>
+              <option value="ME">Montenegro</option>
+              <option value="MS">Montserrat</option>
+              <option value="MA">Morocco</option>
+              <option value="MZ">Mozambique</option>
+              <option value="MM">Myanmar (Burma)</option>
+              <option value="NA">Namibia</option>
+              <option value="NR">Nauru</option>
+              <option value="NP">Nepal</option>
+              <option value="NL">Netherlands</option>
+              <option value="NC">New Caledonia</option>
+              <option value="NZ">New Zealand</option>
+              <option value="NI">Nicaragua</option>
+              <option value="NE">Niger</option>
+              <option value="NG">Nigeria</option>
+              <option value="NU">Niue</option>
+              <option value="NF">Norfolk Island</option>
+              <option value="KP">North Korea</option>
+              <option value="MK">North Macedonia</option>
+              <option value="MP">Northern Mariana Islands</option>
+              <option value="NO">Norway</option>
+              <option value="OM">Oman</option>
+              <option value="PK">Pakistan</option>
+              <option value="PW">Palau</option>
+              <option value="PS">Palestinian Territories</option>
+              <option value="PA">Panama</option>
+              <option value="PG">Papua New Guinea</option>
+              <option value="PY">Paraguay</option>
+              <option value="PE">Peru</option>
+              <option value="PH">Philippines</option>
+              <option value="PN">Pitcairn Islands</option>
+              <option value="PL">Poland</option>
+              <option value="PT">Portugal</option>
+              <option value="PR">Puerto Rico</option>
+              <option value="QA">Qatar</option>
+              <option value="RE">Réunion</option>
+              <option value="RO">Romania</option>
+              <option value="RU">Russia</option>
+              <option value="RW">Rwanda</option>
+              <option value="WS">Samoa</option>
+              <option value="SM">San Marino</option>
+              <option value="ST">São Tomé &amp; Príncipe</option>
+              <option value="SA">Saudi Arabia</option>
+              <option value="SN">Senegal</option>
+              <option value="RS">Serbia</option>
+              <option value="SC">Seychelles</option>
+              <option value="SL">Sierra Leone</option>
+              <option value="SG">Singapore</option>
+              <option value="SX">Sint Maarten</option>
+              <option value="SK">Slovakia</option>
+              <option value="SI">Slovenia</option>
+              <option value="SB">Solomon Islands</option>
+              <option value="SO">Somalia</option>
+              <option value="ZA">South Africa</option>
+              <option value="GS">South Georgia &amp; South Sandwich Islands</option>
+              <option value="KR">South Korea</option>
+              <option value="SS">South Sudan</option>
+              <option value="ES">Spain</option>
+              <option value="LK">Sri Lanka</option>
+              <option value="BL">St. Barthélemy</option>
+              <option value="SH">St. Helena</option>
+              <option value="KN">St. Kitts &amp; Nevis</option>
+              <option value="LC">St. Lucia</option>
+              <option value="MF">St. Martin</option>
+              <option value="PM">St. Pierre &amp; Miquelon</option>
+              <option value="VC">St. Vincent &amp; Grenadines</option>
+              <option value="SD">Sudan</option>
+              <option value="SR">Suriname</option>
+              <option value="SJ">Svalbard &amp; Jan Mayen</option>
+              <option value="SE">Sweden</option>
+              <option value="CH">Switzerland</option>
+              <option value="SY">Syria</option>
+              <option value="TW">Taiwan</option>
+              <option value="TJ">Tajikistan</option>
+              <option value="TZ">Tanzania</option>
+              <option value="TH">Thailand</option>
+              <option value="TL">Timor-Leste</option>
+              <option value="TG">Togo</option>
+              <option value="TK">Tokelau</option>
+              <option value="TO">Tonga</option>
+              <option value="TT">Trinidad &amp; Tobago</option>
+              <option value="TN">Tunisia</option>
+              <option value="TR">Türkiye</option>
+              <option value="TM">Turkmenistan</option>
+              <option value="TC">Turks &amp; Caicos Islands</option>
+              <option value="TV">Tuvalu</option>
+              <option value="UM">U.S. Outlying Islands</option>
+              <option value="VI">U.S. Virgin Islands</option>
+              <option value="UG">Uganda</option>
+              <option value="UA">Ukraine</option>
+              <option value="AE">United Arab Emirates</option>
+              <option value="GB">United Kingdom</option>
+              <option value="US">United States</option>
+              <option value="UY">Uruguay</option>
+              <option value="UZ">Uzbekistan</option>
+              <option value="VU">Vanuatu</option>
+              <option value="VA">Vatican City</option>
+              <option value="VE">Venezuela</option>
+              <option value="VN">Vietnam</option>
+              <option value="WF">Wallis &amp; Futuna</option>
+              <option value="EH">Western Sahara</option>
+              <option value="YE">Yemen</option>
+              <option value="ZM">Zambia</option>
+              <option value="ZW">Zimbabwe</option>
+            </select></label>
+          <label>Account type<select id="registration-profile" name="profile"><option value="personal">Personal checking and savings</option><option value="business">Business checking and savings</option></select></label>
+          <label id="business-name-field" hidden>Business name<input id="registration-business" name="business" autocomplete="organization" maxlength="120" disabled></label>
+          </div>
+          <div class="registration-stage" data-registration-stage>
+            <h3 tabindex="-1">Sign-in details</h3>
+            <p class="registration-note">Use an email address you can access in case email confirmation is required.</p>
+          <label>Email address<input type="email" name="email" autocomplete="username" required></label>
+          <div class="password-field">
+            <label for="sign-up-password">Password</label>
+            <div class="password-input"><input id="sign-up-password" type="password" name="password" minlength="6" autocomplete="new-password" required aria-describedby="password-hint"><button class="password-toggle" type="button" aria-controls="sign-up-password">Show password</button></div>
+          </div>
+          <small id="password-hint">Use at least 6 characters.</small>
+          <div class="password-field">
+            <label for="confirm-password">Confirm password</label>
+            <div class="password-input"><input id="confirm-password" type="password" name="confirmation" autocomplete="new-password" required aria-describedby="registration-error"><button class="password-toggle" type="button" aria-controls="confirm-password" data-password-label="confirmation">Show confirmation</button></div>
+          </div>
+          <p id="registration-error" class="registration-error" aria-live="polite"></p>
+          </div>
+          <div class="registration-stage" data-registration-stage>
+            <h3 tabindex="-1">Review your details</h3>
+            <dl class="registration-review" hidden>
+              <div><dt>Name</dt><dd data-review="name"></dd></div>
+              <div><dt>Profile type</dt><dd data-review="type"></dd></div>
+              <div data-review-business-row hidden><dt>Business</dt><dd data-review="business"></dd></div>
+              <div><dt>Email</dt><dd data-review="email"></dd></div>
+              <div><dt>Date of birth</dt><dd data-review="birth_date"></dd></div>
+              <div><dt>Phone</dt><dd data-review="phone"></dd></div>
+              <div><dt>Mailing address</dt><dd data-review="address"></dd></div>
+            </dl>
+          <p class="registration-links"><a href="./privacy.html">Privacy</a><span aria-hidden="true">·</span><a href="./terms.html">Terms of use</a></p>
+          </div>
+          <button type="button" id="registration-back" class="secondary" hidden>Back</button>
+          <button type="button" id="registration-next" class="auth-submit" hidden>Continue</button>
+          <button type="submit" class="auth-submit">Create account</button>
+        </form>
+        <p class="portal-help"><a href="./support.html">Need help signing in?</a></p>
+      </div>
+    </section>
+    <form id="setup" method="post" hidden><h1>Set your password</h1><p>Choose a password for Grandcrest Online Banking.</p><label>New password<input type="password" name="password" minlength="6" autocomplete="new-password" required></label><button>Save password</button></form>
+    <nav id="dashboard-nav" class="dashboard-nav" aria-label="Account navigation" hidden>
+      <a data-bank-view="accounts" href="./banking.html?view=accounts">Overview</a>
+      <a data-bank-view="details" href="./banking.html?view=details">Account details</a>
+      <a data-bank-view="transfers" href="./banking.html?view=transfers">Transfers</a>
+      <a data-bank-view="withdrawals" href="./banking.html?view=withdrawals">Withdrawals</a>
+      <a data-bank-view="activity" href="./banking.html?view=activity">Activity</a>
+      <a data-bank-view="profile" href="./banking.html?view=profile">Profile</a>
+      <a data-bank-view="messages" href="./banking.html?view=messages">Messages</a>
+      <a data-bank-view="services" href="./banking.html?view=services">Account services</a>
+      <a id="staff-link" data-bank-view="staff" href="./banking.html?view=staff" hidden>Staff workspace</a>
+      <a id="assigned-link" data-bank-view="assigned" href="./banking.html?view=assigned" hidden>Assigned customers</a>
+    </nav>
+    <section id="dashboard" data-bank-panel="accounts" aria-labelledby="accounts-heading" hidden>
+      <header class="overview-header">
+        <div>
+          <p id="profile-greeting" class="account-owner" hidden></p>
+          <h1 id="accounts-heading">Account overview</h1>
+          <p id="account-owner" class="account-owner" hidden></p>
+        </div>
+        <dl class="overview-totals">
+          <div><dt>Combined balance</dt><dd id="combined-balance"></dd></div>
+          <div><dt>Requests under review</dt><dd id="pending-requests"></dd></div>
+        </dl>
+      </header>
+      <div class="grid product-grid">
+        <section class="balance"><h2 id="checking-title">Personal checking</h2><strong id="balance"></strong><a class="balance-link" data-bank-view="details" href="./banking.html?view=details">View account details</a></section>
+        <section class="balance savings"><h2 id="savings-title">Personal savings</h2><strong id="savings-balance"></strong><a class="balance-link" data-bank-view="details" href="./banking.html?view=details">View account details</a></section>
+      </div>
+      <nav class="overview-actions" aria-label="Quick actions">
+        <a data-bank-view="transfers" href="./banking.html?view=transfers"><span>Make a transfer<small>Send to a Grandcrest account</small></span><span class="action-arrow" aria-hidden="true">→</span></a>
+        <a data-bank-view="withdrawals" href="./banking.html?view=withdrawals"><span>Request a withdrawal<small>Choose a method and amount</small></span><span class="action-arrow" aria-hidden="true">→</span></a>
+        <a data-bank-view="messages" href="./banking.html?view=messages"><span>Message support<small>Get help with your account</small></span><span class="action-arrow" aria-hidden="true">→</span></a>
+      </nav>
+      <section class="panel overview-activity" aria-labelledby="recent-activity-heading">
+        <div class="overview-activity-heading">
+          <h2 id="recent-activity-heading">Recent activity</h2>
+          <a data-bank-view="activity" href="./banking.html?view=activity">View all activity</a>
+        </div>
+        <ul id="recent-activity"></ul>
+      </section>
+    </section>
+    <section data-bank-panel="details" aria-labelledby="details-heading" hidden>
+      <h1 id="details-heading">Account details</h1>
+      <section id="membership-details" class="panel member-card" hidden>
+        <h2>Membership ID</h2>
+        <p><strong id="membership-id" class="routing-id"></strong></p>
+        <p>Use this number when you contact support about your membership.</p>
+      </section>
+      <div class="grid">
+        <section class="panel member-card"><h2>Checking</h2><div class="account-detail"><p>Account number</p><div><span id="account-number"></span><button type="button" id="copy-number" class="secondary" aria-label="Copy checking account number">Copy</button></div></div></section>
+        <section class="panel member-card"><h2>Savings</h2><div class="account-detail"><p>Account number</p><div><span id="savings-number"></span><button type="button" id="copy-savings" class="secondary" aria-label="Copy savings account number">Copy</button></div></div></section>
+      </div>
+      <section class="panel member-card"><h2>Internal routing reference</h2><p><strong class="routing-id">000742001</strong></p><p>Use this reference for transfers between Grandcrest accounts.</p><a data-bank-view="transfers" href="./banking.html?view=transfers">Go to transfers</a></section>
+    </section>
+    <section data-bank-panel="services" aria-labelledby="services-heading" hidden>s
+      <h1 id="services-heading">Account services</h1>
+      <div class="grid">
+        <section class="panel member-card"><h2>Manage your profile</h2><p>Update your name, contact details, profile picture, or activity time zone.</p><a data-bank-view="profile" href="./banking.html?view=profile">Edit profile</a></section>
+        <section class="panel member-card"><h2>Track a request</h2><p>Check the status of transfers and withdrawals you submitted for review.</p><a data-bank-view="activity" href="./banking.html?view=activity">View activity</a></section>
+        <section class="panel member-card"><h2>Contact support</h2><p>Start a conversation or check for a reply.</p><a data-bank-view="messages" href="./banking.html?view=messages">Open messages</a></section>
+        <section class="panel member-card"><h2>Sign-in and security</h2><p>Find guidance on passwords and protecting your account.</p><a href="./security.html">Visit the security center</a></section>
+      </div>
+    </section>
+    <section data-bank-panel="transfers" aria-labelledby="transfer-heading" hidden>
+      <h1 id="transfer-heading">Transfers</h1>
+      <div class="grid transfer-layout">
+        <form id="send" method="post"><h2>Request a transfer</h2><label>Transfer from<select name="source"><option value="checking">Checking</option><option value="savings">Savings</option></select></label><label>Routing reference<input name="routing" inputmode="numeric" pattern="[0-9]{9}" maxlength="9" placeholder="9 digits" aria-describedby="transfer-routing-hint" required></label><label>Recipient account number<input name="recipient" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><button>Submit for review</button></form>
+        <aside class="panel transfer-guide"><h2>Grandcrest routing reference</h2><p><strong id="transfer-routing-reference" class="routing-id">000742001</strong></p><p id="transfer-routing-hint">Use this internal reference and the recipient’s 10-digit Grandcrest account number.</p><a data-bank-view="activity" href="./banking.html?view=activity">View account activity</a></aside>
+      </div>
+    </section>
+    <section data-bank-panel="activity" aria-labelledby="activity-heading" hidden>
+      <header class="activity-hero">
+        <div>
+          <h1 id="activity-heading">Account activity</h1>
+          <p>Review transfers, balance adjustments, and withdrawal requests.</p>
+        </div>
+        <a class="activity-overview-link" data-bank-view="accounts" href="./banking.html?view=accounts">Account overview <span aria-hidden="true">→</span></a>
+      </header>
+      <div class="activity-columns">
+        <section class="panel activity" aria-labelledby="transfer-activity-heading">
+          <header class="activity-panel-heading">
+            <h2 id="transfer-activity-heading">Transfers and adjustments</h2>
+          </header>
+          <ul id="history"></ul>
+        </section>
+        <section class="panel activity" aria-labelledby="withdrawal-history-heading">
+          <header class="activity-panel-heading">
+            <h2 id="withdrawal-history-heading">Withdrawal history</h2>
+          </header>
+          <ul id="withdrawal-history"></ul>
+        </section>
+      </div>
+    </section>
+    <section class="panel withdrawal-panel" data-bank-panel="withdrawals" aria-labelledby="withdrawals-title" hidden>
+        <h1 id="withdrawals-title">Withdrawals</h1>
+        <p>Choose a withdrawal method and send your request for review. Approval updates your Grandcrest balance only.</p>
+        <div class="grid">
+          <form id="withdraw" method="post">
+            <label>Withdraw from<select name="source"><option value="checking">Checking</option><option value="savings">Savings</option></select></label>
+            <label>Method<select id="withdraw-method" name="method"><option value="wire">Wire transfer</option><option value="ach">ACH transfer</option><option value="paypal">PayPal</option><option value="zelle">Zelle</option><option value="crypto">Convert to Bitcoin</option><option value="card">Debit card payout</option></select></label>
+            <div id="withdraw-bank-field">
+              <label for="withdraw-bank">Bank name</label>
+              <input id="withdraw-bank" name="bank_name" list="bank-suggestions" placeholder="Start typing a U.S. bank name" autocomplete="off" maxlength="120" required aria-describedby="withdraw-bank-hint">
+              <datalist id="bank-suggestions"></datalist>
+              <small id="withdraw-bank-hint">Select a suggestion or type an unlisted bank name. Enter the name only.</small>
+            </div>
+            <fieldset id="withdraw-bank-references">
+  <legend>Destination details</legend>
+
+  <label for="withdraw-routing-number">Routing number</label>
+  <input
+    id="withdraw-routing-number"
+    type="text"
+    name="routingNumber"
+    inputmode="numeric"
+    pattern="[0-9]{9}"
+    maxlength="9"
+    title="Enter a 9-digit routing number"
+    autocomplete="off"
+    required
+  >
+
+  <label for="withdraw-account-number">Account number</label>
+  <input
+    id="withdraw-account-number"
+    type="text"
+    name="accountNumber"
+    inputmode="numeric"
+    pattern="[0-9]{10}"
+    maxlength="10"
+    title="Enter a 10-digit account number"
+    autocomplete="off"
+    required
+  >
+</fieldset>
+
+<div id="withdraw-details">
+  <label data-method="paypal" hidden>
+    PayPal email address
+    <input type="email" name="paypalRecipient" autocomplete="off" disabled required>
+  </label> 
+
+  <label data-method="zelle" hidden>
+    Zelle email address or U.S. mobile number
+    <input type="text" name="zelleContact" autocomplete="off" disabled required>
+  </label>
+
+  <label data-method="crypto" hidden>
+    Bitcoin wallet address
+    <input
+      type="text"
+      name="bitcoinWallet"
+      autocomplete="off"
+      autocapitalize="none"
+      spellcheck="false"
+      disabled
+      required
+    >
+  </label>
+
+  <label data-method="card" hidden>
+    Saved debit card payout reference
+    <input
+      type="text"
+      name="debitCard"
+      autocomplete="off"
+      aria-describedby="debit-card-hint"
+      disabled
+      required
+    >
+    <small id="debit-card-hint">Use the reference issued by your payout provider.</small>
+  </label>
+</div>
+
+
+            <div hidden>
+              <div id="withdraw-preset-message" hidden>
+                <span id="withdraw-destination-label">Internal destination</span>
+                <input id="withdraw-destination-code" type="hidden" disabled>
+              </div>
+            </div>
+            <label>Amount in USD<input id="withdraw-amount" name="amount" inputmode="decimal" required></label>
+            <!-- Hidden placeholders for older copies of app.mjs. -->
+            <div hidden style="display: none !important">
+              <p id="crypto-preview" hidden><strong id="crypto-estimate"></strong></p>
+            </div>
+            <p id="bitcoin-market-estimate" role="status" hidden></p>
+            <button type="submit">Submit withdrawal request</button>
+          </form>
+          <div class="withdraw-details">
+            <h3>Grandcrest routing reference</h3>
+            <p><strong class="routing-id">000742001</strong></p>
+            <p>Internal use only. For U.S. bank lookup, use the <a href="https://banks.data.fdic.gov/bankfind-suite/bankfind/">FDIC BankFind directory</a>.</p>
+            <a data-bank-view="activity" href="./banking.html?view=activity">View withdrawal history</a>
+          </div>
+        </div>
+    </section>
+    <section id="profile-section" class="profile-panel" data-bank-panel="profile" aria-labelledby="profile-heading" hidden>
+      <h1 id="profile-heading">Your profile</h1>
+      <div class="profile-layout">
+        <aside class="panel profile-summary">
+          <div class="profile-avatar">
+            <img src="./brand.svg" alt="" width="88" height="88">
+            <img id="profile-photo" alt="Your profile picture" width="88" height="88" hidden>
+          </div>
+          <h2 id="profile-summary-name">Grandcrest member</h2>
+          <p id="profile-account-type"></p>
+          <dl><dt>Sign-in email</dt><dd id="profile-email"></dd></dl>
+          <label for="profile-photo-input">Change profile picture</label>
+          <input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="profile-photo-hint">
+          <small id="profile-photo-hint">JPG, PNG, or WebP up to 5 MB. Saved in this browser.</small>
+          <button id="profile-photo-remove" class="secondary" type="button" hidden>Remove picture</button>
+          <p id="profile-photo-status" role="status"></p>
+          <a data-bank-view="messages" href="./banking.html?view=messages">Message support</a>
+        </aside>
+        <form id="edit-profile" method="post">
+          <fieldset><legend>Personal details</legend>
+          <div class="grid">
+          <label>First name<input name="first_name" autocomplete="given-name" maxlength="60" required></label>
+          <label>Middle name (optional)<input name="middle_name" autocomplete="additional-name" maxlength="60"></label>
+          <label>Last name<input name="last_name" autocomplete="family-name" maxlength="60" required></label>
+          <label>Suffix (optional)<input name="suffix" autocomplete="honorific-suffix" maxlength="12" placeholder="Jr., Sr., III"></label>
+          <label>Date of birth<input name="birth_date" type="date" autocomplete="section-profile bday" required></label>
+          <label>Phone number<input name="phone" type="tel" autocomplete="section-profile tel" maxlength="35" required></label>
+          <p class="registration-note">Your browser can fill these address fields from a saved address. You can also enter the details manually.</p>
+          <label>Street address<input name="address_line_1" autocomplete="section-profile address-line1" maxlength="120" required></label>
+          <label>Apartment or unit (optional)<input name="address_line_2" autocomplete="section-profile address-line2" maxlength="80"></label>
+          <label>City or town<input name="city" autocomplete="section-profile address-level2" maxlength="80" required></label>
+          <label>State, province, or region (if applicable)<input name="region" autocomplete="section-profile address-level1" maxlength="80"></label>
+          <label>ZIP or postal code (if applicable)<input name="postal_code" autocomplete="section-profile postal-code" maxlength="20"></label>
+          <label>Country or territory<select name="country" autocomplete="section-profile country" required>
+              <option value="">Choose a country or territory</option>
+              <option value="AF">Afghanistan</option>
+              <option value="AX">Åland Islands</option>
+              <option value="AL">Albania</option>
+              <option value="DZ">Algeria</option>
+              <option value="AS">American Samoa</option>
+              <option value="AD">Andorra</option>
+              <option value="AO">Angola</option>
+              <option value="AI">Anguilla</option>
+              <option value="AQ">Antarctica</option>
+              <option value="AG">Antigua &amp; Barbuda</option>
+              <option value="AR">Argentina</option>
+              <option value="AM">Armenia</option>
+              <option value="AW">Aruba</option>
+              <option value="AU">Australia</option>
+              <option value="AT">Austria</option>
+              <option value="AZ">Azerbaijan</option>
+              <option value="BS">Bahamas</option>
+              <option value="BH">Bahrain</option>
+              <option value="BD">Bangladesh</option>
+              <option value="BB">Barbados</option>
+              <option value="BY">Belarus</option>
+              <option value="BE">Belgium</option>
+              <option value="BZ">Belize</option>
+              <option value="BJ">Benin</option>
+              <option value="BM">Bermuda</option>
+              <option value="BT">Bhutan</option>
+              <option value="BO">Bolivia</option>
+              <option value="BA">Bosnia &amp; Herzegovina</option>
+              <option value="BW">Botswana</option>
+              <option value="BV">Bouvet Island</option>
+              <option value="BR">Brazil</option>
+              <option value="IO">British Indian Ocean Territory</option>
+              <option value="VG">British Virgin Islands</option>
+              <option value="BN">Brunei</option>
+              <option value="BG">Bulgaria</option>
+              <option value="BF">Burkina Faso</option>
+              <option value="BI">Burundi</option>
+              <option value="KH">Cambodia</option>
+              <option value="CM">Cameroon</option>
+              <option value="CA">Canada</option>
+              <option value="CV">Cape Verde</option>
+              <option value="BQ">Caribbean Netherlands</option>
+              <option value="KY">Cayman Islands</option>
+              <option value="CF">Central African Republic</option>
+              <option value="TD">Chad</option>
+              <option value="CL">Chile</option>
+              <option value="CN">China</option>
+              <option value="CX">Christmas Island</option>
+              <option value="CC">Cocos (Keeling) Islands</option>
+              <option value="CO">Colombia</option>
+              <option value="KM">Comoros</option>
+              <option value="CG">Congo - Brazzaville</option>
+              <option value="CD">Congo - Kinshasa</option>
+              <option value="CK">Cook Islands</option>
+              <option value="CR">Costa Rica</option>
+              <option value="CI">Côte d’Ivoire</option>
+              <option value="HR">Croatia</option>
+              <option value="CU">Cuba</option>
+              <option value="CW">Curaçao</option>
+              <option value="CY">Cyprus</option>
+              <option value="CZ">Czechia</option>
+              <option value="DK">Denmark</option>
+              <option value="DJ">Djibouti</option>
+              <option value="DM">Dominica</option>
+              <option value="DO">Dominican Republic</option>
+              <option value="EC">Ecuador</option>
+              <option value="EG">Egypt</option>
+              <option value="SV">El Salvador</option>
+              <option value="GQ">Equatorial Guinea</option>
+              <option value="ER">Eritrea</option>
+              <option value="EE">Estonia</option>
+              <option value="SZ">Eswatini</option>
+              <option value="ET">Ethiopia</option>
+              <option value="FK">Falkland Islands</option>
+              <option value="FO">Faroe Islands</option>
+              <option value="FJ">Fiji</option>
+              <option value="FI">Finland</option>
+              <option value="FR">France</option>
+              <option value="GF">French Guiana</option>
+              <option value="PF">French Polynesia</option>
+              <option value="TF">French Southern Territories</option>
+              <option value="GA">Gabon</option>
+              <option value="GM">Gambia</option>
+              <option value="GE">Georgia</option>
+              <option value="DE">Germany</option>
+              <option value="GH">Ghana</option>
+              <option value="GI">Gibraltar</option>
+              <option value="GR">Greece</option>
+              <option value="GL">Greenland</option>
+              <option value="GD">Grenada</option>
+              <option value="GP">Guadeloupe</option>
+              <option value="GU">Guam</option>
+              <option value="GT">Guatemala</option>
+              <option value="GG">Guernsey</option>
+              <option value="GN">Guinea</option>
+              <option value="GW">Guinea-Bissau</option>
+              <option value="GY">Guyana</option>
+              <option value="HT">Haiti</option>
+              <option value="HM">Heard &amp; McDonald Islands</option>
+              <option value="HN">Honduras</option>
+              <option value="HK">Hong Kong SAR China</option>
+              <option value="HU">Hungary</option>
+              <option value="IS">Iceland</option>
+              <option value="IN">India</option>
+              <option value="ID">Indonesia</option>
+              <option value="IR">Iran</option>
+              <option value="IQ">Iraq</option>
+              <option value="IE">Ireland</option>
+              <option value="IM">Isle of Man</option>
+              <option value="IL">Israel</option>
+              <option value="IT">Italy</option>
+              <option value="JM">Jamaica</option>
+              <option value="JP">Japan</option>
+              <option value="JE">Jersey</option>
+              <option value="JO">Jordan</option>
+              <option value="KZ">Kazakhstan</option>
+              <option value="KE">Kenya</option>
+              <option value="KI">Kiribati</option>
+              <option value="KW">Kuwait</option>
+              <option value="KG">Kyrgyzstan</option>
+              <option value="LA">Laos</option>
+              <option value="LV">Latvia</option>
+              <option value="LB">Lebanon</option>
+              <option value="LS">Lesotho</option>
+              <option value="LR">Liberia</option>
+              <option value="LY">Libya</option>
+              <option value="LI">Liechtenstein</option>
+              <option value="LT">Lithuania</option>
+              <option value="LU">Luxembourg</option>
+              <option value="MO">Macao SAR China</option>
+              <option value="MG">Madagascar</option>
+              <option value="MW">Malawi</option>
+              <option value="MY">Malaysia</option>
+              <option value="MV">Maldives</option>
+              <option value="ML">Mali</option>
+              <option value="MT">Malta</option>
+              <option value="MH">Marshall Islands</option>
+              <option value="MQ">Martinique</option>
+              <option value="MR">Mauritania</option>
+              <option value="MU">Mauritius</option>
+              <option value="YT">Mayotte</option>
+              <option value="MX">Mexico</option>
+              <option value="FM">Micronesia</option>
+              <option value="MD">Moldova</option>
+              <option value="MC">Monaco</option>
+              <option value="MN">Mongolia</option>
+              <option value="ME">Montenegro</option>
+              <option value="MS">Montserrat</option>
+              <option value="MA">Morocco</option>
+              <option value="MZ">Mozambique</option>
+              <option value="MM">Myanmar (Burma)</option>
+              <option value="NA">Namibia</option>
+              <option value="NR">Nauru</option>
+              <option value="NP">Nepal</option>
+              <option value="NL">Netherlands</option>
+              <option value="NC">New Caledonia</option>
+              <option value="NZ">New Zealand</option>
+              <option value="NI">Nicaragua</option>
+              <option value="NE">Niger</option>
+              <option value="NG">Nigeria</option>
+              <option value="NU">Niue</option>
+              <option value="NF">Norfolk Island</option>
+              <option value="KP">North Korea</option>
+              <option value="MK">North Macedonia</option>
+              <option value="MP">Northern Mariana Islands</option>
+              <option value="NO">Norway</option>
+              <option value="OM">Oman</option>
+              <option value="PK">Pakistan</option>
+              <option value="PW">Palau</option>
+              <option value="PS">Palestinian Territories</option>
+              <option value="PA">Panama</option>
+              <option value="PG">Papua New Guinea</option>
+              <option value="PY">Paraguay</option>
+              <option value="PE">Peru</option>
+              <option value="PH">Philippines</option>
+              <option value="PN">Pitcairn Islands</option>
+              <option value="PL">Poland</option>
+              <option value="PT">Portugal</option>
+              <option value="PR">Puerto Rico</option>
+              <option value="QA">Qatar</option>
+              <option value="RE">Réunion</option>
+              <option value="RO">Romania</option>
+              <option value="RU">Russia</option>
+              <option value="RW">Rwanda</option>
+              <option value="WS">Samoa</option>
+              <option value="SM">San Marino</option>
+              <option value="ST">São Tomé &amp; Príncipe</option>
+              <option value="SA">Saudi Arabia</option>
+              <option value="SN">Senegal</option>
+              <option value="RS">Serbia</option>
+              <option value="SC">Seychelles</option>
+              <option value="SL">Sierra Leone</option>
+              <option value="SG">Singapore</option>
+              <option value="SX">Sint Maarten</option>
+              <option value="SK">Slovakia</option>
+              <option value="SI">Slovenia</option>
+              <option value="SB">Solomon Islands</option>
+              <option value="SO">Somalia</option>
+              <option value="ZA">South Africa</option>
+              <option value="GS">South Georgia &amp; South Sandwich Islands</option>
+              <option value="KR">South Korea</option>
+              <option value="SS">South Sudan</option>
+              <option value="ES">Spain</option>
+              <option value="LK">Sri Lanka</option>
+              <option value="BL">St. Barthélemy</option>
+              <option value="SH">St. Helena</option>
+              <option value="KN">St. Kitts &amp; Nevis</option>
+              <option value="LC">St. Lucia</option>
+              <option value="MF">St. Martin</option>
+              <option value="PM">St. Pierre &amp; Miquelon</option>
+              <option value="VC">St. Vincent &amp; Grenadines</option>
+              <option value="SD">Sudan</option>
+              <option value="SR">Suriname</option>
+              <option value="SJ">Svalbard &amp; Jan Mayen</option>
+              <option value="SE">Sweden</option>
+              <option value="CH">Switzerland</option>
+              <option value="SY">Syria</option>
+              <option value="TW">Taiwan</option>
+              <option value="TJ">Tajikistan</option>
+              <option value="TZ">Tanzania</option>
+              <option value="TH">Thailand</option>
+              <option value="TL">Timor-Leste</option>
+              <option value="TG">Togo</option>
+              <option value="TK">Tokelau</option>
+              <option value="TO">Tonga</option>
+              <option value="TT">Trinidad &amp; Tobago</option>
+              <option value="TN">Tunisia</option>
+              <option value="TR">Türkiye</option>
+              <option value="TM">Turkmenistan</option>
+              <option value="TC">Turks &amp; Caicos Islands</option>
+              <option value="TV">Tuvalu</option>
+              <option value="UM">U.S. Outlying Islands</option>
+              <option value="VI">U.S. Virgin Islands</option>
+              <option value="UG">Uganda</option>
+              <option value="UA">Ukraine</option>
+              <option value="AE">United Arab Emirates</option>
+              <option value="GB">United Kingdom</option>
+              <option value="US">United States</option>
+              <option value="UY">Uruguay</option>
+              <option value="UZ">Uzbekistan</option>
+              <option value="VU">Vanuatu</option>
+              <option value="VA">Vatican City</option>
+              <option value="VE">Venezuela</option>
+              <option value="VN">Vietnam</option>
+              <option value="WF">Wallis &amp; Futuna</option>
+              <option value="EH">Western Sahara</option>
+              <option value="YE">Yemen</option>
+              <option value="ZM">Zambia</option>
+              <option value="ZW">Zimbabwe</option>
+            </select></label>
+          </div></fieldset>
+          <fieldset><legend>Account preferences</legend><div class="grid">
+          <label>Activity time zone<select name="time_zone"><option value="device">Use this device’s time zone</option><option value="UTC">UTC</option><option value="America/New_York">U.S. Eastern</option><option value="America/Chicago">U.S. Central</option><option value="America/Denver">U.S. Mountain</option><option value="America/Los_Angeles">U.S. Pacific</option><option value="Africa/Lagos">Lagos</option><option value="Europe/London">London</option></select></label>
+          </div></fieldset>
+          <button type="submit">Save profile</button>
+          <p id="profile-status" role="status" aria-live="polite"></p>
+          <section class="profile-verification" aria-labelledby="identity-verification-heading" data-verification-url="">
+            <h2 id="identity-verification-heading">Identity verification <small>(optional)</small></h2>
+            <p id="identity-verification-unavailable">Identity verification is currently unavailable. You can still save your profile.</p>
+            <a id="identity-verification-link" hidden>Verify identity</a>
+          </section>
+
+        </form>
+      </div>
+    </section>
+    <section id="assigned-customers" class="panel staff-list" data-bank-panel="assigned" aria-labelledby="assigned-heading" hidden>
+      <div class="staff-heading"><h2 id="assigned-heading">Assigned customers</h2><button type="button" id="assigned-support">Support inbox</button></div>
+      <ul id="assigned-accounts"></ul>
+    </section>
+    <section id="admin" data-bank-panel="staff" aria-labelledby="staff-heading" hidden>
+      <div class="staff-heading"><div><h2 id="staff-heading">Staff workspace</h2><p>Manage accounts, review transfers, and respond to customers.</p></div><button type="button" id="staff-support">Support inbox</button></div>
+      <dl class="staff-metrics">
+        <div><dt>Accounts</dt><dd id="staff-account-count">0</dd></div>
+        <div><dt>Pending transfers</dt><dd id="staff-pending-count">0</dd></div>
+        <div><dt>Reviewed transfers</dt><dd id="staff-reviewed-count">0</dd></div>
+      </dl>
+      <div class="grid">
+        <form id="adjust" method="post"><h3>Adjust a balance</h3><label>Customer account number<input name="account" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" required></label><label>Direction<select name="direction"><option value="1">Credit</option><option value="-1">Debit</option></select></label><label>Amount in USD<input name="amount" inputmode="decimal" required></label><label>Reason<input name="reason" maxlength="200" required></label><button>Save adjustment</button></form>
+        <section class="panel staff-list"><h3>Account directory</h3><label for="staff-account-search">Search by account number or membership ID</label><input id="staff-account-search" type="search" inputmode="numeric" placeholder="Enter part of a number"><ul id="accounts"></ul></section>
+      </div>
+      <div class="grid staff-records">
+        <section class="panel staff-list"><h3>Transfer review</h3><label for="staff-transfer-status">Transfer status</label><select id="staff-transfer-status"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All transfers</option></select><ul id="queue"></ul></section>
+        <section class="panel staff-list"><h3>Administration history</h3><label for="staff-audit-type">Activity type</label><select id="staff-audit-type"><option value="all">All activity</option><option value="transfer">Transfer decisions</option><option value="withdrawal">Withdrawal decisions</option><option value="adjustment">Balance adjustments</option></select><ul id="audit"></ul></section>
+      </div>
+      <section class="panel staff-list">
+        <h3>Withdrawal review</h3>
+        <label for="withdrawal-status">Withdrawal status</label><select id="withdrawal-status"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All requests</option></select>
+        <ul id="withdrawal-queue"></ul>
+      </section>
+      <section class="panel staff-management" aria-labelledby="staff-management-heading">
+        <h3 id="staff-management-heading">Staff access</h3>
+        <p>Staff members can view their assigned accounts and reply to those customers’ support messages.</p>
+        <div class="grid">
+          <form id="grant-staff" method="post">
+            <h4>Grant staff access</h4>
+            <p>Ask the staff member to create an account, confirm their email, and sign in once.</p>
+            <label>Staff email address<input name="email" type="email" required></label>
+            <button type="submit">Grant staff role</button>
+          </form>
+          <form id="assign-customer" method="post">
+            <h4>Assign customers</h4>
+            <label>Staff member<select id="staff-member-select" name="staff" required></select></label>
+            <label>Customer account<select id="staff-customer-select" name="customer" required></select></label>
+            <button type="submit">Assign customer</button>
+            <button type="button" id="revoke-staff" class="secondary" hidden>Remove staff role</button>
+          </form>
+        </div>
+        <div class="staff-list"><h4>Current assignments</h4><p id="staff-assignment-count"></p><ul id="staff-customer-list"></ul></div>
+      </section>
+    </section>
+    <section id="support-chat" class="panel" data-bank-panel="messages" aria-labelledby="support-title" hidden>
+    <div class="chat-header"><h1 id="support-title">Support messages</h1></div>
+    <label id="support-picker" hidden>Conversation<select id="support-conversation"></select></label>
+    <p id="support-status" role="status"></p>
+    <ol id="support-log" class="chat-log" aria-label="Conversation" aria-live="polite"></ol>
+    <form id="support-compose" method="post">
+      <label for="support-text">Message</label>
+      <textarea id="support-text" rows="3" maxlength="2000" required></textarea>
+      <button type="submit">Send message</button>
+    </form>
+    </section>
+  </main>
+  <footer class="portal-footer portal-footer-v2">
+    <div class="shell">
+      <div class="portal-footer-feature">
+        <a class="portal-footer-brand" href="./index.html">
+          <img src="./brand.svg" width="44" height="44" alt="">
+          <span><strong>Grandcrest</strong><small>Credit Union</small></span>
+        </a>
+        <div class="portal-footer-support">
+          <div>
+            <h2>How can we help?</h2>
+            <p>Find answers about sign-in, account details, and transfers.</p>
+          </div>
+          <a class="portal-footer-button" href="./support.html">Visit the help center <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="portal-footer-links">
+        <nav aria-labelledby="footer-banking">
+          <h2 id="footer-banking">Banking</h2>
+          <a href="./banking.html">Online banking</a>
+          <a href="./accounts.html">Accounts</a>
+          <a href="./membership.html">Membership</a>
+        </nav>
+        <nav aria-labelledby="footer-resources">
+          <h2 id="footer-resources">Resources and policies</h2>
+          <a href="./security.html">Security</a>
+          <a href="./accessibility.html">Accessibility</a>
+          <a href="./privacy.html">Privacy</a>
+          <a href="./terms.html">Terms of use</a>
+        </nav>
+      </div>
+      <div class="portal-footer-end">
+        <a href="./about.html">About Grandcrest</a>
+        <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </footer>
+<script>
+  {
+    const method = document.getElementById('withdraw-method');
+    const fields = document.querySelectorAll('#withdraw-details [data-method]');
+    const bankDetails = document.getElementById('withdraw-bank-references');
+    const bankNameField = document.getElementById('withdraw-bank-field');
+    const bankName = document.getElementById('withdraw-bank');
+    const destinationCode = document.getElementById('withdraw-destination-code');
+
+    function updateWithdrawalFields() {
+      for (const field of fields) {
+        const active = field.dataset.method === method.value;
+        const input = field.querySelector('input');
+
+        field.hidden = !active;
+        input.disabled = !active;
+
+        if (!active) {
+          input.value = '';
+        }
+      }
+
+      syncDestinationCode();
+
+      const usesBankAccount = method.value === 'wire' || method.value === 'ach';
+
+      if (bankDetails) {
+        bankDetails.hidden = !usesBankAccount;
+        bankDetails.disabled = !usesBankAccount;
+      }
+
+      if (bankNameField && bankName) {
+        bankNameField.hidden = !usesBankAccount;
+        bankName.disabled = !usesBankAccount;
+      }
+    }
+
+    function syncDestinationCode() {
+      const field = Array.from(fields).find((item) => item.dataset.method === method.value);
+      destinationCode.value = field ? field.querySelector('input').value.trim() : '';
+    }
+
+    for (const field of fields) {
+      field.addEventListener('input', syncDestinationCode);
+    }
+
+    method.form.addEventListener('submit', syncDestinationCode, true);
+    window.addEventListener('pageshow', updateWithdrawalFields);
+    method.addEventListener('change', updateWithdrawalFields);
+    method.form?.addEventListener('reset', () => {
+      queueMicrotask(updateWithdrawalFields);
+    });
+    updateWithdrawalFields();
+  }
+</script>
+<script>
+
+  {
+    const method = document.getElementById('withdraw-method');
+    const amount = document.getElementById('withdraw-amount');
+    const quote = document.getElementById('bitcoin-market-estimate');
+    const dollars = new Intl.NumberFormat('en-US', {
+      style: 'currency', currency: 'USD'
+    });
+    let rate;
+    let fetchedAt = 0;
+    let loading = false;
+
+    function showEstimate() {
+      if (method.value !== 'crypto') {
+        quote.hidden = true;
+        return;
+      }
+
+      quote.hidden = false;
+      if (!rate) {
+        quote.textContent = loading ? 'Loading BTC/USD price…' : 'BTC/USD price is currently unavailable.';
+        return;
+      }
+
+      const usd = Number(amount.value.trim());
+      const btc = Number.isFinite(usd) && usd > 0 ? usd / rate : 0;
+      const estimate = btc > 0
+        ? ` · Estimated amount: ${btc < 0.00000001 ? '<0.00000001' : btc.toFixed(8)} BTC before fees`
+        : '';
+      quote.textContent = `Coinbase spot price: ${dollars.format(rate)} per BTC${estimate}`;
+    }
+
+    async function refreshQuote() {
+      if (method.value !== 'crypto' || loading || Date.now() - fetchedAt < 60000) {
+        showEstimate();
+        return;
+      }
+
+      rate = undefined;
+      loading = true;
+      showEstimate();
+
+      try {
+        const response = await fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot', {
+          cache: 'no-store',
+          signal: AbortSignal.timeout(8000)
+        });
+        if (!response.ok) throw new Error('Price request failed');
+        const { data } = await response.json();
+        const spot = Number(data?.amount);
+        if (data?.currency !== 'USD' || !Number.isFinite(spot) || spot <= 0) {
+          throw new Error('Invalid BTC/USD price');
+        }
+        rate = spot;
+        fetchedAt = Date.now();
+      } catch {
+        rate = undefined;
+      } finally {
+        loading = false;
+        showEstimate();
+      }
+    }
+
+    method.addEventListener('change', refreshQuote);
+    amount.addEventListener('input', showEstimate);
+    method.form.addEventListener('reset', () => queueMicrotask(refreshQuote));
+    window.addEventListener('pageshow', refreshQuote);
+    setInterval(refreshQuote, 60000);
+    refreshQuote();
+  }
+
+</script>
+<script>
+
+  {
+    const form = document.getElementById('sign-up');
+    const stages = Array.from(form.querySelectorAll('[data-registration-stage]'));
+    const next = document.getElementById('registration-next');
+    const back = document.getElementById('registration-back');
+    const submit = form.querySelector('button[type="submit"]');
+    const progress = document.getElementById('registration-progress');
+    const review = form.querySelector('.registration-review');
+    const password = document.getElementById('sign-up-password');
+    const confirmation = document.getElementById('confirm-password');
+    const titles = ['Profile details', 'Sign-in details', 'Review'];
+    let step = 0;
+
+    function checkPasswords() {
+      confirmation.setCustomValidity(
+        confirmation.value && confirmation.value !== password.value
+          ? 'Enter the same password in both fields.'
+          : ''
+      );
+    }
+
+    function updateReview() {
+      const values = new FormData(form);
+      const name = ['first_name', 'middle_name', 'last_name', 'suffix']
+        .map((key) => String(values.get(key) || '').trim()).filter(Boolean).join(' ');
+      const business = values.get('profile') === 'business';
+      const details = {
+        name,
+        type: business ? 'Business' : 'Personal',
+        business: business ? values.get('business') : '',
+        email: values.get('email'),
+        birth_date: values.get('birth_date'),
+        phone: values.get('phone'),
+        address: ['address_line_1','address_line_2','city','region','postal_code','country']
+          .map((key) => key === 'country' ? form.elements.country.selectedOptions[0]?.textContent : String(values.get(key) || '').trim()).filter(Boolean).join(', ')
+      };
+      for (const field of review.querySelectorAll('[data-review]')) {
+        field.textContent = details[field.dataset.review] || '';
+      }
+      review.querySelector('[data-review-business-row]').hidden = !business;
+    }
+
+    function showStage(index, focus = false) {
+      step = index;
+      stages.forEach((stage, position) => { stage.hidden = position !== index; });
+      next.hidden = index === stages.length - 1;
+      back.hidden = index === 0;
+      submit.hidden = !next.hidden;
+      progress.textContent = 'Step ' + (index + 1) + ' of ' + stages.length + ' · ' + titles[index];
+      if (index === stages.length - 1) updateReview();
+      if (focus) stages[index].querySelector('h3').focus();
+    }
+
+    function advance() {
+      if (step === stages.length - 1) return;
+      checkPasswords();
+      for (const field of stages[step].querySelectorAll('input, select')) {
+        if (!field.reportValidity()) return;
+      }
+      showStage(step + 1, true);
+    }
+
+    password.addEventListener('input', checkPasswords);
+    confirmation.addEventListener('input', checkPasswords);
+    next.addEventListener('click', advance);
+    back.addEventListener('click', () => showStage(step - 1, true));
+    form.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.isComposing && event.target.matches('input') && !next.hidden) {
+        event.preventDefault();
+        advance();
+      }
+    });
+    form.addEventListener('invalid', (event) => {
+      const index = stages.indexOf(event.target.closest('[data-registration-stage]'));
+      if (index !== -1 && index !== step && !submit.hidden) showStage(index);
+    }, true);
+    form.addEventListener('reset', () => queueMicrotask(() => {
+      confirmation.setCustomValidity('');
+      showStage(0);
+    }));
+    progress.hidden = false;
+    review.hidden = false;
+    showStage(0);
+  }
+</script>
+
+<script>
+  {
+    const verification = document.querySelector('#edit-profile [data-verification-url]');
+    const providerUrl = verification.dataset.verificationUrl.trim();
+    if (providerUrl && URL.canParse(providerUrl)) {
+      const url = new URL(providerUrl);
+      if (url.protocol === 'https:' && !url.username && !url.password) {
+        const link = document.getElementById('identity-verification-link');
+        link.href = url.href;
+        link.hidden = false;
+        document.getElementById('identity-verification-unavailable').hidden = true;
+      }
+    }
+  }
+</script>
+</body>
+</html>
